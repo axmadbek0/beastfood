@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  NEW
+  ACCEPTED
+  PREPARING
+  ON_THE_WAY
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id              Int      @id @default(autoincrement())
+  telegramId      BigInt   @unique
+  firstName       String?
+  lastName        String?
+  username        String?
+  phone           String?
+  completedOrders Int      @default(0) @map("completed_orders")
+  canceledOrders  Int      @default(0) @map("canceled_orders")
+  isBlocked       Boolean  @default(false) @map("is_blocked")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  orders          Order[]
+}
+
+model BlockedPhone {
+  id             Int      @id @default(autoincrement())
+  phoneNumber    String   @unique @map("phone_number")
+  reason         String   @default("Spam / yolg'on buyurtma")
+  blockedByAdmin String   @map("blocked_by_admin")
+  blockedAt      DateTime @default(now()) @map("blocked_at")
+
+  @@map("blocked_phones")
+}
+
+model OrderCounter {
+  id         Int @id @default(1)
+  lastNumber Int @default(100)
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  orderNumber     String      @unique
+  userId          Int
+  user            User        @relation(fields: [userId], references: [id])
+  items           Json
+  totalAmount     Int
+  deliveryFee     Int         @default(0)
+  fulfillmentType String      @default("DELIVERY")
+  pickupTime      String?
+  paymentMethod   String      @default("CASH")
+  phone            String
+  addressText      String?
+  apartmentDetails String?     @map("apartment_details")
+  latitude         Float?
+  longitude        Float?
+  status          OrderStatus @default(NEW)
+  adminMessageId  Int?
+  statusUpdatedBy String?
+  statusUpdatedAt DateTime?
+  statusHistory   Json        @default("[]")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model BotSession {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id        Int        @id @default(autoincrement())
+  slug      String     @unique
+  title     String
+  image     String?
+  sortOrder Int        @default(0)
+  items     MenuItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model MenuItem {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  name        String
+  price       Int
+  description String   @default("")
+  image       String?
+  isAvailable Boolean  @default(true)
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([isAvailable])
+}
+
+model RestaurantSetting {
+  id                Int      @id @default(1)
+  deliveryEnabled   Boolean  @default(true)
+  pickupEnabled     Boolean  @default(true)
+  pickupAddress     String   @default("BeastFood filiali (Markaz)")
+  deliveryFee       Int      @default(10000)
+  freeDeliveryAbove Int?     @default(150000)
+  openTime          String   @default("09:00")
+  closeTime         String   @default("23:00")
+  isPaused          Boolean  @default(false)
+  pauseMessage      String   @default("Hozircha restoran tanaffusda. Tez orada qaytamiz!")
+  updatedAt         DateTime @updatedAt
+}
