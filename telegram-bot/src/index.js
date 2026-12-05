@@ -15,16 +15,21 @@ async function bootstrap() {
       console.log(`🌐 Webhook API server http://localhost:${env.PORT} da ishlamoqda.`);
     });
 
+    await bot.api.deleteWebhook({ drop_pending_updates: false });
     await bot.api.setMyCommands([
       { command: 'start', description: 'Botni ishga tushirish' },
     ]);
 
     console.log('🤖 BeastFood Telegram bot ishga tushmoqda...');
-    bot.start({
-      onStart: (botInfo) => {
-        console.log(`✅ Bot @${botInfo.username} muvaffaqiyatli ishga tushdi!`);
-      },
-    });
+    bot
+      .start({
+        onStart: (botInfo) => {
+          console.log(`✅ Bot @${botInfo.username} muvaffaqiyatli ishga tushdi!`);
+        },
+      })
+      .catch((botErr) => {
+        console.error('❌ Telegram bot polling xatosi:', botErr);
+      });
 
     const shutdown = async (signal) => {
       console.log(`\n🛑 ${signal} qabul qilindi. Tizim to'xtatilmoqda...`);
