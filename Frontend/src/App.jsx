@@ -11,10 +11,10 @@ import SettingsView from './components/SettingsView';
 import StatsDashboard from './components/StatsDashboard';
 
 const TABS = [
-  { id: 'orders', label: 'Jonli Buyurtmalar', icon: ClipboardList },
-  { id: 'menu', label: 'Menyu va Stop-list', icon: UtensilsCrossed },
-  { id: 'stats', label: 'Statistika', icon: BarChart3 },
-  { id: 'settings', label: 'Sozlamalar', icon: Settings },
+  { id: 'orders', label: 'Jonli Buyurtmalar', shortLabel: 'Buyurtmalar', icon: ClipboardList },
+  { id: 'menu', label: 'Menyu va Stop-list', shortLabel: 'Menyu', icon: UtensilsCrossed },
+  { id: 'stats', label: 'Statistika', shortLabel: 'Statistika', icon: BarChart3 },
+  { id: 'settings', label: 'Sozlamalar', shortLabel: 'Sozlamalar', icon: Settings },
 ];
 
 export default function App() {
@@ -41,7 +41,7 @@ export default function App() {
             </div>
           </div>
 
-          <nav className="flex md:flex-col gap-1 overflow-x-auto pb-1 md:pb-0">
+          <nav className="hidden md:flex md:flex-col gap-1">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -69,17 +69,41 @@ export default function App() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-4 md:p-6 overflow-y-auto">
+      <main className="flex-1 p-4 pb-24 md:p-6 md:pb-6 overflow-y-auto">
         {activeTab === 'orders' && <LiveOrdersKanban onToast={showToast} />}
         {activeTab === 'menu' && <MenuManager onToast={showToast} />}
         {activeTab === 'stats' && <StatsDashboard onToast={showToast} />}
         {activeTab === 'settings' && <SettingsView onToast={showToast} />}
       </main>
 
+      {/* Mobile Bottom Navigation */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 shadow-lg">
+        {TABS.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl transition ${
+                isActive
+                  ? 'bg-orange-50 text-orange-600'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <Icon className="w-5 h-5 shrink-0" />
+              <span className="text-[11px] font-medium leading-none truncate max-w-full">
+                {tab.shortLabel}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+
       {/* Toast Notification */}
       {toast && (
         <div
-          className={`fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg border ${
+          className={`fixed bottom-20 md:bottom-5 right-4 md:right-5 z-50 px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg border ${
             toast.type === 'error'
               ? 'bg-red-600 text-white border-red-700'
               : toast.type === 'info'

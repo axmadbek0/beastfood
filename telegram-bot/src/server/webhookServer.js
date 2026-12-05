@@ -1,5 +1,8 @@
 import cors from 'cors';
 import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { env } from '../config/env.js';
 import { createInitialSession } from '../database/sessionStorage.js';
 import { beginOrderCheckout } from '../handlers/webAppHandler.js';
@@ -92,6 +95,16 @@ export function createWebhookServer({ bot, sessionStorage }) {
       });
     }
   });
+
+  // Production: serve built Frontend Admin Panel if present
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const frontendDist = path.resolve(__dirname, '../../../Frontend/dist');
+  if (fs.existsSync(frontendDist)) {
+    app.use(express.static(frontendDist));
+    app.get(/^(?!\/api|\/health).*/, (_req, res) => {
+      res.sendFile(path.join(frontendDist, 'index.html'));
+    });
+  }
 
   return app;
 }
