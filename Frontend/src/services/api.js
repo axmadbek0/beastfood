@@ -1,4 +1,6 @@
-const rawBase = import.meta.env.VITE_API_URL || '';
+const DEFAULT_PROD_API = 'https://beastfoodreal.up.railway.app';
+const rawBase =
+  import.meta.env.VITE_API_URL || (import.meta.env.PROD ? DEFAULT_PROD_API : '');
 export const API_BASE = rawBase.replace(/\/+$/, '');
 
 async function request(path, options = {}) {
