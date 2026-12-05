@@ -1,4 +1,5 @@
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const rawBase = import.meta.env.VITE_API_URL || '';
+export const API_BASE = rawBase.replace(/\/+$/, '');
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -17,6 +18,9 @@ async function request(path, options = {}) {
 }
 
 export const adminApi = {
+  // Health check
+  getHealth: () => request('/health'),
+
   // Orders
   getOrders: () => request('/api/admin/orders'),
   updateOrderStatus: (orderId, status) =>
